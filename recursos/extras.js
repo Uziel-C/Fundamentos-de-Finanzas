@@ -10,6 +10,13 @@ const GEN = {
   'Forward: resultado': ['5-2', () => { const q = az(1, 20) * 1e4, f = az(340, 370) / 100, s = f + az(-25, 25) / 100, c = az(0, 1); return [`Una empresa ${c ? 'compró' : 'vendió'} US$ ${N(q)} con un forward a ${S(f, 2)}. Al vencimiento el dólar está en ${S(s, 2)}. ¿Cuál es el resultado del forward? Usa signo menos si es pérdida.`, (s - f) * q * (c ? 1 : -1), 'S/', `${c ? `(${N(s, 2)} − ${N(f, 2)})` : `(${N(f, 2)} − ${N(s, 2)})`} × ${N(q)} = ${S((s - f) * q * (c ? 1 : -1))}.`]; }],
   'Futuro: ajuste diario': ['5-3', () => { const k = az(1, 5), a = az(380, 450) / 100, d = az(1, 9) * (az(0, 1) ? 1 : -1) / 100, x = d * 25000 * k; return [`Compraste ${k} ${k > 1 ? 'futuros' : 'futuro'} de cobre de 25,000 libras. Ayer cerró en US$ ${N(a, 2)} y hoy en US$ ${N(a + d, 2)}. ¿Cuál es el ajuste de hoy? Usa signo menos si es pérdida.`, x, 'US$', `(${N(a + d, 2)} − ${N(a, 2)}) × 25,000 × ${k} = ${usd(x)}.`]; }],
   'Opción: resultado': ['5-4', () => { const q = az(1, 10) * 1e4, k = az(340, 370) / 100, r = az(2, 8) / 100, s = k + az(-25, 25) / 100, c = az(0, 1), g = Math.max(c ? s - k : k - s, 0), x = (g - r) * q; return [`Compras una ${c ? 'call' : 'put'} sobre US$ ${N(q)}: precio de ejercicio ${S(k, 2)} y prima de ${S(r, 2)} por dólar. El dólar termina en ${S(s, 2)}. ¿Cuál es tu resultado neto? Usa signo menos si es pérdida.`, x, 'S/', g > 1e-9 ? `Ejerces: ganas ${N(g, 2)} por dólar. (${N(g, 2)} − ${N(r, 2)}) × ${N(q)} = ${S(x)}.` : `No ejerces. Pierdes la prima: ${N(r, 2)} × ${N(q)} = ${S(-x)}.`]; }],
+  'Rendimiento y riesgo': ['6-1', () => { const p = az(2, 8) / 10, a = az(10, 40), b = az(-20, 5), m = p * a + (1 - p) * b, d = Math.sqrt(p * (a - m) ** 2 + (1 - p) * (b - m) ** 2), c = az(0, 1); return [`Una inversión puede rendir ${N(a)}% (probabilidad de ${P(p, 0)}) o ${N(b)}% (probabilidad de ${P(1 - p, 0)}). ¿Cuál es su ${c ? 'desviación estándar' : 'rendimiento esperado'}?`, c ? d : m, '%', `Esperado: ${N(p, 1)} × ${N(a)} + ${N(1 - p, 1)} × (${N(b)}) = ${N(m, 2)}%.${c ? ` Varianza: ${N(p, 1)} × (${N(a - m, 2)})² + ${N(1 - p, 1)} × (${N(b - m, 2)})² = ${N(d * d, 2)}. Raíz: ${N(d, 2)}%.` : ''}`]; }],
+  'CAPM: exige según la beta': ['6-1', () => { const f = az(6, 16) / 2, b = az(4, 20) / 10, m = az(8, 14) / 2; return [`La tasa libre de riesgo es ${N(f, 1)}%, la prima de mercado ${N(m, 1)}% y la beta de una acción ${N(b, 1)}. ¿Qué rendimiento exige el CAPM?`, f + b * m, '%', `${N(f, 1)}% + ${N(b, 1)} × ${N(m, 1)}% = ${N(f + b * m, 2)}%.`]; }],
+  'Bono: precio con todos sus cupones': ['6-2', () => { const c = az(8, 20) / 200, y = az(8, 24) / 200, n = az(2, 5), p = bono(1000, c, y, n); return [`Un bono de S/ 1,000 paga cupón anual de ${P(c, 1)} y vence en ${n} años. El mercado exige ${P(y, 1)}. ¿Cuánto vale hoy?`, p, 'S/', `Cupones: ${N(1000 * c, 2)} × ${N(anual(y, n), 4)} = ${N(1000 * c * anual(y, n), 2)}. Nominal: 1,000 ÷ ${N(1 + y, 3)}^${n} = ${N(1000 / (1 + y) ** n, 2)}. Total: ${S(p, 2)}.`]; }],
+  'Precio de una acción': ['6-2', () => { const d = az(10, 60) / 10, g = az(1, 6), k = g + az(4, 10), x = d * (1 + g / 100) / ((k - g) / 100); return [`Una empresa acaba de pagar ${S(d, 2)} de dividendo por acción, que crecerá ${g}% al año. Exiges ${k}%. ¿Cuánto vale la acción?`, x, 'S/', `Próximo dividendo: ${N(d, 2)} × ${N(1 + g / 100, 2)} = ${N(d * (1 + g / 100), 4)}. Dividido entre ${N((k - g) / 100, 2)} = ${S(x, 2)}.`]; }],
+  'Periodo de recuperación': ['6-3', () => { const f = [az(8, 20), az(8, 24), az(10, 30)].map(x => x * 1e3), i = f[0] + f[1] + Math.round(f[2] * az(1, 9) / 10 / 1e3) * 1e3, x = pri([-i, ...f]); return [`Inviertes ${S(i)} y recibes ${S(f[0])}, ${S(f[1])} y ${S(f[2])} en los años 1, 2 y 3. ¿En cuántos años recuperas la inversión?`, x, 'años', `En 2 años recuperas ${N(f[0] + f[1])}. Faltan ${N(i - f[0] - f[1])}. 2 + ${N(i - f[0] - f[1])} ÷ ${N(f[2])} = ${N(x, 2)} años.`]; }],
+  'Presupuesto de efectivo': ['6-4', () => { const c = az(2, 7) / 10, a = az(20, 60) * 1e3, b = az(20, 60) * 1e3, s = az(3, 15) * 1e3, p = az(20, 60) * 1e3, x = s + b * c + a * (1 - c) - p; return [`Empiezas marzo con ${S(s)}. Vendiste ${S(a)} en febrero y ${S(b)} en marzo. Cobras ${P(c, 0)} al contado y el resto al mes siguiente. Pagas ${S(p)} en marzo. ¿Con cuánto terminas? Usa signo menos si falta.`, x, 'S/', `Cobros: ${N(b * c)} + ${N(a * (1 - c))} = ${N(b * c + a * (1 - c))}. Saldo: ${N(s)} + ${N(b * c + a * (1 - c))} − ${N(p)} = ${S(x)}.`]; }],
+  'Factoring': ['6-4', () => { const f = az(10, 90) * 1e3, a = az(16, 19) * 5 / 100, i = az(10, 30) / 1000, d = az(1, 4) * 30, c = az(2, 8) * 50, A = f * a, n = A * i * d / 30; return [`Una factura de ${S(f)} se cobra en ${d} días. Te adelantan ${P(a, 0)}, con tasa de ${P(i, 1)} mensual y comisión de ${S(c)}. ¿Cuánto recibes hoy?`, A - n - c, 'S/', `Adelanto: ${N(A)}. Descuento: ${N(A)} × ${P(i, 1)} × ${d / 30} = ${N(n, 2)}. Recibes ${N(A)} − ${N(n, 2)} − ${N(c)} = ${S(A - n - c, 2)}.`]; }],
   'Swap: costo final': ['5-5', () => { const m = az(2, 50) * 1e5, g = az(2, 8) / 200, x = az(8, 16) / 200, b = az(4, 20) / 200; return [`Una deuda de ${S(m)} cobra una tasa variable más ${P(g, 1)}. Con un swap pagas ${P(x, 1)} fija y recibes la variable, que este año es ${P(b, 1)}. ¿Cuál es tu costo final en soles?`, m * (x + g), 'S/', `Préstamo: ${S(m * (b + g))}. Swap: ${b >= x ? 'recibes' : 'pagas'} ${S(m * Math.abs(b - x))}. Final: ${S(m)} × (${P(x, 1)} + ${P(g, 1)}) = ${S(m * (x + g))}.`]; }],
   'Flujo de operación': ['2-2', () => { const u = az(80, 500, 10) * 1e3, d = az(20, 120, 5) * 1e3, a = az(-50, 300, 10) * 1e3, b = az(-40, 250, 10) * 1e3, c = az(-60, 150, 10) * 1e3, x = u + d - a - b + c, m = (z, n) => `${n} ${z >= 0 ? 'suben' : 'bajan'} ${S(Math.abs(z))}`; return [`Utilidad neta ${S(u)} y depreciación ${S(d)}. ${m(a, 'Las cuentas por cobrar')}, ${m(b, 'los inventarios')} y ${m(c, 'los proveedores')}. ¿Cuál es el flujo de operación?`, x, 'S/', `${N(u)} + ${N(d)} ${a >= 0 ? '−' : '+'} ${N(Math.abs(a))} ${b >= 0 ? '−' : '+'} ${N(Math.abs(b))} ${c >= 0 ? '+' : '−'} ${N(Math.abs(c))} = ${S(x)}.`]; }],
   'Prueba ácida': ['2-3', () => { const p = az(2, 15) * 1e5, i = az(1, 9) * 1e5, a = i + az(1, 14) * 1e5; return [`Activo corriente ${S(a)}, inventarios ${S(i)} y pasivo corriente ${S(p)}. ¿Cuál es la prueba ácida?`, (a - i) / p, '', `(${N(a)} − ${N(i)}) ÷ ${N(p)} = ${N((a - i) / p, 2)}.`]; }],
@@ -29,12 +36,14 @@ const GEN = {
   'Días de cobro': ['4-3', () => { const v = az(18, 108, 9) * 1e5, d = az(3, 25); return [`Una empresa vende ${S(v)} al año (360 días) y logra cobrar ${d} días antes. ¿Cuánto efectivo libera?`, v / 360 * d, 'S/', `${N(v)} ÷ 360 = ${S(v / 360)} por día. Por ${d} días: ${S(v / 360 * d)}.`]; }]
 };
 
-const GLOS = `Acción|Parte de la propiedad de una empresa. Da derecho a dividendos si se reparten.|5-1
+const GLOS = `A la par|Bono cuyo precio es igual a su valor nominal.|6-2
+Acción|Parte de la propiedad de una empresa. Da derecho a dividendos si se reparten.|5-1
 Activo por derecho de uso|Derecho a usar un bien alquilado, reconocido como activo por la NIIF 16.|3-2
 Análisis horizontal|Compara cada partida con la del año anterior.|2-2
 Análisis vertical|Expresa cada partida como porcentaje de una base.|2-2
-Apalancamiento|Uso de deuda para aumentar el rendimiento de los dueños. También aumenta el riesgo.|2-3
+Anualidad|Serie de pagos iguales durante un número fijo de periodos.|6-2
 Apalancamiento en derivados|Controlar un valor grande con poco dinero. Multiplica ganancias y pérdidas.|5-3
+Apalancamiento|Uso de deuda para aumentar el rendimiento de los dueños. También aumenta el riesgo.|2-3
 Beta|Sensibilidad del rendimiento de una acción frente al mercado.|3-3
 Bono|Título de deuda que paga intereses y devuelve el principal en una fecha.|1-3
 Brecha de reprecio|Diferencia entre activos y pasivos que cambian de tasa en un plazo.|3-4
@@ -46,13 +55,19 @@ CAPM|Modelo que estima el rendimiento exigido por el accionista según el riesgo
 Ciclo de conversión del efectivo|Días entre pagar la mercadería y cobrarla.|2-3
 Clasificación del deudor|Categoría de la SBS según atraso y riesgo, desde Normal hasta Pérdida.|3-4
 Cobertura|Uso de un instrumento para reducir un riesgo que ya se tiene.|5-2
+Coeficiente de variación|Riesgo dividido entre rendimiento esperado. Permite comparar inversiones distintas.|6-1
 Confabulación|Contenido falso que un modelo de IA presenta con seguridad.|4-4
+Correlación|Mide si dos inversiones se mueven juntas. Va de −1 a +1.|6-1
 Costo amortizado|Valor de un préstamo o bono calculado con su tasa efectiva.|3-1
 Costo de oportunidad|Rendimiento al que se renuncia al elegir una alternativa.|3-3
+Costo hundido|Dinero ya gastado que no se recupera. No debe influir en la decisión.|6-3
 Crecimiento sostenible|Ritmo de ventas que la empresa soporta sin cambiar sus políticas financieras.|2-2
+Cupón|Interés que paga un bono sobre su valor nominal.|6-2
 Derivado|Contrato cuyo valor depende del precio de otro activo.|5-1
+Desviación estándar|Cuánto suele alejarse un resultado de lo esperado. Es la medida más usada del riesgo.|6-1
 Deterioro|Pérdida que se reconoce cuando un activo vale menos que en libros.|3-2
 Devengo|Reconocer ingresos y gastos cuando ocurren, no cuando se cobran o pagan.|2-1
+Diversificación|Repartir el dinero en inversiones que no se mueven igual para reducir el riesgo.|6-1
 DuPont|Descomposición del ROE en margen, rotación y apalancamiento.|2-3
 Encaje|Parte de los depósitos que el banco debe guardar como reserva.|1-2
 Escudo fiscal|Ahorro de impuestos que generan los intereses.|3-3
@@ -61,8 +76,11 @@ Estado proforma|Estado financiero proyectado con supuestos.|4-3
 ETF|Fondo cuyas cuotas se negocian en bolsa, muchas veces siguiendo un índice.|5-1
 EVA|Utilidad que queda después de pagar el costo de todo el capital.|3-3
 Expectativas de inflación|Inflación que el público espera. Influye en precios y salarios.|1-3
+Factoring|Vender una factura por cobrar para recibir el dinero antes, con un descuento.|6-4
+Factura negociable|Título que nace de una factura y puede transferirse. En el Perú se registra en CAVALI.|6-4
 Financiamiento externo requerido|Dinero que falta para sostener el plan proyectado.|4-3
 Flujo de caja libre|Efectivo que queda tras invertir en activo fijo y capital de trabajo.|3-3
+Flujo incremental|Dinero que cambia solo porque se hace el proyecto.|6-3
 Fondo mutuo|Dinero de muchas personas que un gestor invierte en varios instrumentos.|5-1
 Forward|Acuerdo privado para comprar o vender en el futuro a un precio fijado hoy.|5-2
 Futuro|Contrato estandarizado a futuro que se negocia en bolsa y se liquida cada día.|5-3
@@ -76,6 +94,7 @@ Mercado primario|Donde el emisor vende un valor por primera vez.|1-2
 Mercado secundario|Donde los inversionistas negocian valores ya emitidos.|1-2
 Metas explícitas de inflación|Esquema del BCRP: 2% con un punto de tolerancia.|1-3
 Microfinanzas|Servicios financieros para pequeños negocios y hogares con poco acceso a la banca.|3-4
+Modelo de Gordon|Valora una acción suponiendo que su dividendo crece siempre al mismo ritmo.|6-2
 Modelo de negocio|Para qué se mantiene un activo financiero: cobrar, vender o ambas.|3-2
 Morosidad|Porción de los créditos que está atrasada.|3-4
 NDF|Forward sin entrega: al vencimiento solo se paga la diferencia de precios.|5-2
@@ -87,13 +106,22 @@ OTC|Mercado donde las partes negocian directamente, fuera de una bolsa.|5-2
 PACADI|Problema, alternativas, criterios, análisis, decisión e implementación.|4-1
 Partida monetaria|Dinero, o derecho u obligación de recibir o pagar un monto fijo de dinero.|3-1
 Pérdida crediticia esperada|Estimación de lo que no se cobrará, según probabilidad y exposición.|3-2
+Perpetuidad|Pago igual cada año, para siempre. Vale el pago dividido entre la tasa.|6-2
+PER|Precio de la acción dividido entre la utilidad por acción.|6-2
 Precio de ejercicio|Precio al que el dueño de una opción puede comprar o vender.|5-4
+Presupuesto de efectivo|Plan mes a mes de cobros, pagos y saldo de dinero.|6-4
 Prima|Lo que se paga por comprar una opción. No se devuelve.|5-4
+PRI|Periodo de recuperación: cuánto tardas en recuperar lo invertido.|6-3
 Problema de agencia|Conflicto entre los intereses de gerentes y dueños.|1-1
+Proyectos excluyentes|Proyectos de los que solo puedes elegir uno.|6-3
 Put|Opción que da el derecho a vender a un precio fijado.|5-4
+Recurso (factoring)|Si es con recurso, devuelves el adelanto cuando tu cliente no paga.|6-4
+Rendimiento esperado|Promedio de los rendimientos posibles, según su probabilidad.|6-1
 Repo|Venta de valores con compromiso de recompra. El BCRP lo usa para inyectar liquidez.|1-3
+Riesgo específico|El que afecta a una sola empresa. Se reduce diversificando.|6-1
 Riesgo moral|Tomar más riesgo después de recibir el dinero.|1-2
 Riesgo país|Rendimiento adicional que se exige por invertir en un país.|3-3
+Riesgo sistemático|El que afecta a casi todo el mercado. No se elimina diversificando.|6-1
 ROE|Utilidad neta entre patrimonio.|2-3
 Selección adversa|Los más riesgosos son quienes más buscan crédito.|1-2
 Sensibilidad|Efecto de cambiar una sola variable.|4-3
@@ -136,6 +164,8 @@ const FUENTES = [
     ['Reglamento de datos personales, D.S. 016-2024-JUS', 'https://www.smv.gob.pe/Uploads/DS016_2024_JUS.pdf', 'Texto completo']]],
   ['Metodología e instituciones', [
     ['Harvard Business Publishing: marco PACADI', 'https://hbsp.harvard.edu/inspiring-minds/a-framework-for-using-cases-to-help-students-become-better-decision-makers', 'Método del caso'],
+    ['Produce: facturas negociables, enero a octubre de 2026', 'https://elperuano.pe/noticia/309993-facturas-negociables-movilizaron-s-48431-millones-entre-enero-y-octubre-de-2026', 'El Peruano'],
+    ['BCP: CAVALI y la factura negociable', 'https://www.viabcp.com/blog-bcp/que-es-cavali', 'Diciembre de 2026'],
     ['CME Group: contrato de futuros de cobre', 'https://www.cmegroup.com/education/lessons/copper-product-overview.html', 'Tamaño y cotización'],
     ['Damodaran, NYU Stern: betas globales', 'https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/BetasGlobal.html', 'Enero de 2026'],
     ['FSB: inteligencia artificial y estabilidad financiera', 'https://www.fsb.org/2024/11/the-financial-stability-implications-of-artificial-intelligence/', 'Noviembre de 2024'],

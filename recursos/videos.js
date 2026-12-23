@@ -19,5 +19,9 @@ window.VIDEOS = {
   "5-2": "Marcos importa zapatillas y el dólar es un globo que sube y baja. Dura 1:06, con subtítulos.",
   "5-3": "Una fábrica compra cobre a futuro y su garantía se mueve cada día. Dura 1:15, con subtítulos.",
   "5-4": "Un techo, un piso y el derecho a cambiar de idea. Dura 1:13, con subtítulos.",
-  "5-5": "Una montaña rusa de intereses se convierte en un camino plano. Dura 1:08, con subtítulos."
+  "5-5": "Una montaña rusa de intereses se convierte en un camino plano. Dura 1:08, con subtítulos.",
+  "6-1": "Helados, paraguas y una combi: qué riesgo se va y cuál se queda. Dura 1:02, con subtítulos.",
+  "6-2": "¿Cuánto pagarías por un árbol de paltas? Así se valora un bono y una acción. Dura 1:08, con subtítulos.",
+  "6-3": "Tres jueces eligen entre un carrito y un local, y no se ponen de acuerdo. Dura 1:03, con subtítulos.",
+  "6-4": "Marcos vende más que nunca y no puede pagar los sueldos. Dura 1:09, con subtítulos."
 };
