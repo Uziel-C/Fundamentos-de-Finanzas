@@ -1,6 +1,6 @@
 # Fundamentos de finanzas
 
-Sitio de estudio interactivo con enfoque peruano: 15 lecciones con video animado, teoría paso a paso, ejercicios guiados, laboratorios, examen y un caso final.
+Sitio de estudio interactivo con enfoque peruano: 20 lecciones, incluido un bloque especial de instrumentos y derivados, con video animado, teoría paso a paso, ejercicios guiados, laboratorios, examen y un caso final.
 
 ## Cómo verlo
 

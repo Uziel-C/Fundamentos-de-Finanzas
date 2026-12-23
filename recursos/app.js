@@ -66,7 +66,7 @@ function preguntas(el, qs, fin) {
 
 // ---------- vistas ----------
 const DUR = id => (VID[id] || '').match(/\d+:\d\d/)?.[0] || '';
-const PRE = ['', 'Por qué existe la empresa, por dónde circula el dinero y quién lo cuida.', 'Cómo leer una empresa, encontrar su efectivo y mover dinero en el tiempo.', 'Medir deudas y activos, saber cuánto cuesta el dinero y quién le presta a los pequeños.', 'Diagnosticar, revisar, proyectar y decidir como en el trabajo real.'];
+const PRE = ['', 'Por qué existe la empresa, por dónde circula el dinero y quién lo cuida.', 'Cómo leer una empresa, encontrar su efectivo y mover dinero en el tiempo.', 'Medir deudas y activos, saber cuánto cuesta el dinero y quién le presta a los pequeños.', 'Diagnosticar, revisar, proyectar y decidir como en el trabajo real.', 'Un bloque adicional, más allá del sílabo: bonos, acciones y fondos, y los cuatro derivados que todos nombran y pocos explican.'];
 const tarj = l => `<a class="tj" href="#${l.id}"><span class="im"><img src="arte/${l.id}.jpg" alt="" loading="lazy">${hecha(l) ? '<em>Completada</em>' : ''}</span><strong>${l.t}</strong><span>${VID[l.id].replace(/ Dura.*/, '')}</span></a>`;
 
 const V = {
@@ -75,7 +75,7 @@ const V = {
     const k = sig ? sig.id : 'caso', tit = sig ? sig.t : 'Caso final', tx = sig ? sig.obj : 'Diagnostica una empresa que gana dinero y se queda sin caja, elige una salida y vive las consecuencias.';
     app.innerHTML = `<section class="band port"><div><h1>Fundamentos de finanzas</h1><p>Aprende a leer una empresa, seguir su dinero y decidir con números. Cada lección empieza con una historia animada.</p></div>
     <a class="hoy" href="#${k}"><img src="arte/${n ? k : 'inicio'}.jpg" alt=""><span><small>${n ? 'Continúa aquí' : 'Empieza aquí'}</small><strong>${tit}</strong><span>${tx}</span><b class="btn">${n ? 'Continuar' : 'Empezar'}</b></span></a></section>
-    ${[1, 2, 3, 4].map(u => { const ls = LEC.filter(l => l.u === u), h = ls.filter(hecha).length; return `<section class="band uni u${u}"><header><h2>${UNI[u].t}</h2><p>${PRE[u]}</p><small>${h ? `${h} de ${ls.length} completadas` : `${ls.length} lecciones`}</small></header><div class="tjs n${ls.length}">${ls.map(tarj).join('')}</div></section>`; }).join('')}
+    ${ORDEN.map(u => { const ls = LEC.filter(l => l.u === u), h = ls.filter(hecha).length; return `<section class="band uni u${u}"><header><h2>${UNI[u].t}</h2><p>${PRE[u]}</p><small>${h ? `${h} de ${ls.length} completadas` : `${ls.length} lecciones`}</small></header><div class="tjs n${ls.length}">${ls.map(tarj).join('')}</div></section>`; }).join('')}
     ${sig ? `<section class="band" style="padding-top:0"><a class="hoy fin2" href="#caso"><img src="arte/caso.jpg" alt="" loading="lazy"><span><strong>Caso final</strong><span>Una empresa ganó S/\u00a0401,850 y tiene la caja casi vacía. Averigua por qué, elige una salida y mira qué pasa.</span><b class="btn">Resolver el caso</b></span></a></section>` : ''}
     <section class="band idea"><h2>La economía hoy</h2><p style="font-size:17px;font-weight:400;margin:10px 0 22px">Datos oficiales que usarás en las lecciones, con su fecha.</p><div class="datos">
     ${[['4.50%', 'Tasa de referencia del BCRP, 10 de diciembre de 2026'], ['6.27%', 'Inflación anual de Lima, noviembre de 2026. La meta es de 1% a 3%'], ['3.1%', 'Morosidad del sistema financiero, setiembre de 2026 (SBS)'], ['S/ 3.477', 'Dólar interbancario al cierre del 14 de diciembre de 2026 (BCRP)'], ['S/ 125,100', 'Tope del seguro de depósitos, diciembre de 2026 a febrero de 2027'], ['29.5%', 'Impuesto a la renta, régimen general (SUNAT)']].map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div></section>
@@ -83,7 +83,7 @@ const V = {
   },
   leccion(l) {
     const ls = LEC.filter(x => x.u === l.u), i = LEC.indexOf(l), a = LEC[i - 1], b = LEC[i + 1];
-    app.innerHTML = `<div class="u${l.u}"><section class="band cab"><p class="mini">Unidad ${l.u}: ${UNI[l.u].t}</p><h1>${l.t}</h1><p>${l.obj}</p><nav class="cinta" aria-label="Lecciones de la unidad">${ls.map(x => `<a href="#${x.id}" ${x === l ? 'aria-current="page"' : ''} aria-label="${x.t}">${x.c.join(' ').replace('- ', '')}</a>`).join('')}</nav></section>
+    app.innerHTML = `<div class="u${l.u}"><section class="band cab"><p class="mini">${nomU(l.u)}</p><h1>${l.t}</h1><p>${l.obj}</p><nav class="cinta" aria-label="Lecciones de la unidad">${ls.map(x => `<a href="#${x.id}" ${x === l ? 'aria-current="page"' : ''} aria-label="${x.t}">${x.c.join(' ').replace('- ', '')}</a>`).join('')}</nav></section>
     <section class="band idea"><p>${l.idea}</p><div class="saltos">${[...(VID[l.id] ? [['vid', 'Video']] : []), ['teo', 'Teoría'], ['err', 'Errores comunes'], ['eje', 'Ejercicio guiado'], ['labo', 'Laboratorio'], ['pre', 'Preguntas']].map(x => `<a href="#${l.id}" data-s="${x[0]}">${x[1]}</a>`).join('')}</div></section>
     ${VID[l.id] ? `<section class="band" id="vid"><h2 style="margin-bottom:16px">Primero, mira la historia</h2><video controls playsinline preload="none" poster="videos/${l.id}.jpg" src="videos/${l.id}.mp4" aria-label="Video: ${l.t}"></video><p style="margin-top:12px">${VID[l.id]}</p></section>` : ''}
     <section class="band teo" id="teo"><nav class="ind" aria-label="Contenido de la teoría"><strong>En esta lección</strong><ol></ol></nav><div class="txt"><h2>La teoría, desde cero</h2>${TEO[l.id]}</div></section>
@@ -99,10 +99,10 @@ const V = {
   },
   videos() {
     app.innerHTML = `<section class="band"><h1>Videos</h1><p style="margin-top:12px">Una historia animada por lección. Míralas en orden o úsalas para repasar.</p></section>
-      ${[1, 2, 3, 4].map(u => `<section class="band" style="padding-top:0;--c:${UNI[u].c}"><h2 style="margin-bottom:18px">Unidad ${u}: ${UNI[u].t}</h2><div class="vids">${LEC.filter(l => l.u === u && VID[l.id]).map(l => `<a href="#${l.id}" data-v="${l.id}"><img src="videos/${l.id}.jpg" alt="" loading="lazy"><strong>${l.t}</strong><span>${VID[l.id]}</span></a>`).join('')}</div></section>`).join('')}`;
+      ${ORDEN.map(u => `<section class="band" style="padding-top:0;--c:${UNI[u].c}"><h2 style="margin-bottom:18px">${nomU(u)}</h2><div class="vids">${LEC.filter(l => l.u === u && VID[l.id]).map(l => `<a href="#${l.id}" data-v="${l.id}"><img src="videos/${l.id}.jpg" alt="" loading="lazy"><strong>${l.t}</strong><span>${VID[l.id]}</span></a>`).join('')}</div></section>`).join('')}`;
   },
   laboratorios() {
-    app.innerHTML = `<section class="band"><h1>Laboratorios</h1><p style="margin:14px 0 30px;font-size:19px">Todas las calculadoras y simuladores. Cada uno se entiende mejor después de leer la teoría de su lección.</p><div class="dos">${[1, 2, 3, 4].map(u => `<div><h2 style="font-size:24px">${UNI[u].t}</h2><ul class="lin u${u}" style="margin-top:14px">${LEC.filter(l => l.u === u).flatMap(l => l.labs.map((b, i) => `<li><a href="#${l.id}" data-l="${l.id}" data-n="${i}">${b.n}</a></li>`)).join('')}</ul></div>`).join('')}</div></section>`;
+    app.innerHTML = `<section class="band"><h1>Laboratorios</h1><p style="margin:14px 0 30px;font-size:19px">Todas las calculadoras y simuladores. Cada uno se entiende mejor después de leer la teoría de su lección.</p><div class="dos">${ORDEN.map(u => `<div><h2 style="font-size:24px">${UNI[u].t}</h2><ul class="lin u${u}" style="margin-top:14px">${LEC.filter(l => l.u === u).flatMap(l => l.labs.map((b, i) => `<li><a href="#${l.id}" data-l="${l.id}" data-n="${i}">${b.n}</a></li>`)).join('')}</ul></div>`).join('')}</div></section>`;
     app.querySelectorAll('[data-l]').forEach(a => a.onclick = () => { ST.lab[a.dataset.l + '.t'] = +a.dataset.n; guardar(); V.salto = 'labo'; });
   },
   practica() {
@@ -116,13 +116,13 @@ const V = {
     const bot = () => te.innerHTML = ['Todos', ...Object.keys(GEN)].map(k => `<button class="btn" data-k="${k}" aria-pressed="${k === t}">${k}</button>`).join(''); te.onclick = e => { const k = e.target.dataset.k; if (!k) return; t = ST.lab.pt = k; guardar(); bot(); te.querySelector(`[data-k="${k}"]`).focus({ preventScroll: true }); nuevo(); }; bot(); nuevo();
   },
   examen() {
-    app.innerHTML = `<section class="band"><h1>Examen</h1><p style="margin:14px 0 20px;font-size:19px">Veinte preguntas al azar de las quince lecciones. Cada acierto vale un punto.${ST.ex ? ` Tu mejor nota es <strong>${ST.ex} de 20</strong>.` : ''}</p><div class="pq"></div></section>`;
+    app.innerHTML = `<section class="band"><h1>Examen</h1><p style="margin:14px 0 20px;font-size:19px">Veinte preguntas al azar de las veinte lecciones. Cada acierto vale un punto.${ST.ex ? ` Tu mejor nota es <strong>${ST.ex} de 20</strong>.` : ''}</p><div class="pq"></div></section>`;
     const q = mezclar(LEC.flatMap(l => l.q.map(x => [x[0], x[1], x[2], l.id]))).slice(0, 20);
     preguntas(app.querySelector('.pq'), q, (ok, f) => { ST.ex = Math.max(ST.ex || 0, ok); guardar(); f.innerHTML = vere(`Nota: ${ok} de 20. ${ok >= 17 ? 'Dominas el curso.' : ok >= 14 ? 'Vas muy bien.' : ok >= 11 ? 'Aprobado, con temas por reforzar.' : 'Repasa las lecciones enlazadas y vuelve a intentarlo.'}`, ok >= 11 ? 'si' : 'no') + '<button class="btn p" id="otro">Nuevo examen</button>'; f.querySelector('#otro').onclick = () => { V.examen(); scrollTo(0, 0); }; });
   },
   formulas() {
     app.innerHTML = `<section class="band pila"><h1>Fórmulas</h1><input class="busca" id="bus" type="search" placeholder="Buscar: cuota, WACC, ciclo…" aria-label="Buscar fórmula"><div id="lis"></div></section>`;
-    const f = () => { const t = plano(document.getElementById('bus').value); const r = Object.values(FO).filter(x => plano(x[0] + x[2] + porId(x[3]).t).includes(t)); document.getElementById('lis').innerHTML = r.length ? [1, 2, 3, 4].map(u => { const s = r.filter(x => x[3][0] == u); return s.length ? `<h2 style="font-size:24px;margin:26px 0 14px">${UNI[u].t}</h2><div class="dos">${s.map(x => `<div class="fx"><a href="#${x[3]}"><strong>${x[0]}</strong></a><b style="margin-top:8px">${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>` : ''; }).join('') : '<p>No hay fórmulas con ese texto. Prueba con otra palabra.</p>'; }; document.getElementById('bus').oninput = f; f();
+    const f = () => { const t = plano(document.getElementById('bus').value); const r = Object.values(FO).filter(x => plano(x[0] + x[2] + porId(x[3]).t).includes(t)); document.getElementById('lis').innerHTML = r.length ? ORDEN.map(u => { const s = r.filter(x => x[3][0] == u); return s.length ? `<h2 style="font-size:24px;margin:26px 0 14px">${UNI[u].t}</h2><div class="dos">${s.map(x => `<div class="fx"><a href="#${x[3]}"><strong>${x[0]}</strong></a><b style="margin-top:8px">${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>` : ''; }).join('') : '<p>No hay fórmulas con ese texto. Prueba con otra palabra.</p>'; }; document.getElementById('bus').oninput = f; f();
   },
   glosario() {
     app.innerHTML = `<section class="band pila"><h1>Glosario</h1><input class="busca" id="bus" type="search" placeholder="Buscar un término" aria-label="Buscar término"><div id="lis"></div></section>`;

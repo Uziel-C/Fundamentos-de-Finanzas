@@ -2,7 +2,10 @@
 const LEC = [], FO = {}, GLO = [];
 const UNI = [null,
   { t: 'Las finanzas y los mercados', c: 'var(--l1)' }, { t: 'Información, efectivo y tiempo', c: 'var(--l2)' },
-  { t: 'NIIF, valor y microfinanzas', c: 'var(--l3)' }, { t: 'Taller del caso', c: 'var(--l4)' }];
+  { t: 'NIIF, valor y microfinanzas', c: 'var(--l3)' }, { t: 'Taller del caso', c: 'var(--l4)' },
+  { t: 'Instrumentos y derivados', c: 'var(--l5)' }];
+const ORDEN = [1, 5, 2, 3, 4];                 // el bloque especial va después de la Unidad 1
+const nomU = u => u === 5 ? 'Especial: ' + UNI[5].t : `Unidad ${u}: ${UNI[u].t}`;
 
 // ---------- formato ----------
 const nf = (x, d = 0) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
