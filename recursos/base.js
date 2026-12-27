@@ -44,13 +44,13 @@ const vere = (t, c) => `<div class="vere ${c || ''}">${t}</div>`;
 // barras horizontales; admite negativos
 function barras(r, fmt = S) {
   const mx = Math.max(0, ...r.map(x => x[1])), mn = Math.min(0, ...r.map(x => x[1])), R = mx - mn || 1;
-  return `<div class="bar">${r.map(([l, v, k]) => `<span>${l}</span><i style="--x:${(Math.min(v, 0) - mn) / R * 100}%;--w:${Math.abs(v) / R * 100}%;--k:${k || (v < 0 ? 'var(--l1)' : 'var(--ink)')}"></i><b>${fmt(v)}</b>`).join('')}</div>`;
+  return `<div class="bar">${r.map(([l, v, k]) => `<span>${l}</span><i style="--x:${(Math.min(v, 0) - mn) / R * 100}%;--w:${Math.abs(v) / R * 100}%;--k:${k || (v < 0 ? 'var(--l1)' : 'var(--t)')}"></i><b>${fmt(v)}</b>`).join('')}</div>`;
 }
 // cascada: [etiqueta, variación] y totales con tercer valor 1
 function cascada(r) {
   let a = 0; const s = r.map(([l, v, t]) => { const d = t ? 0 : a, h = t ? v : a + v; a = h; return [l, v, Math.min(d, h), Math.max(d, h), t]; });
   const mn = Math.min(0, ...s.map(x => x[2])), R = Math.max(0, ...s.map(x => x[3])) - mn || 1;
-  return `<div class="bar">${s.map(([l, v, lo, hi, t]) => `<span>${t ? `<strong>${l}</strong>` : l}</span><i style="--x:${(lo - mn) / R * 100}%;--w:${Math.max(.6, (hi - lo) / R * 100)}%;--k:${t ? 'var(--ink)' : v < 0 ? 'var(--l1)' : 'var(--l4)'}"></i><b>${S(v)}</b>`).join('')}</div>`;
+  return `<div class="bar">${s.map(([l, v, lo, hi, t]) => `<span>${t ? `<strong>${l}</strong>` : l}</span><i style="--x:${(lo - mn) / R * 100}%;--w:${Math.max(.6, (hi - lo) / R * 100)}%;--k:${t ? 'var(--t)' : v < 0 ? 'var(--l1)' : 'var(--l4)'}"></i><b>${S(v)}</b>`).join('')}</div>`;
 }
 // líneas: series = [[nombre, color, [y...]]]
 function lineas(se, xs, w, { h = 260, fmt = N, marca } = {}) {
